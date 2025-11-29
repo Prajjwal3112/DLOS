@@ -22,6 +22,7 @@ public class UserService {
 
     }
 
+
     public User registerUser(String username, String rawPassword, Set<String> roles){
         if(userRepository.existsByUsername(username)){
             throw new IllegalArgumentException("Username Already Exist");
@@ -42,7 +43,6 @@ public class UserService {
 
         User user = userOpt.get();
 
-        // Compare raw password with hashed password
         if (!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
             return Optional.empty();
         }
