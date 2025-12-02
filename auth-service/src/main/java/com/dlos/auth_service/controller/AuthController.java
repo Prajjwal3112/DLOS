@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -33,9 +34,9 @@ public class AuthController {
             roles= Set.of("CUSTOMER");
         }
 
-        User created = userService.registerUser(req.getUsername().trim(), req.getPassword(), roles);
+        User created = userService.register(req.getUsername().trim(), req.getPassword(), roles);
         UserResponse resp = new UserResponse(created.getUsername(), created.getRoles());
-        return ResponseEntity.ok(resp);
+        return ResponseEntity.created(URI.create("/users/" + created.getId())).body(resp);
     }
 
     @PostMapping("/login")

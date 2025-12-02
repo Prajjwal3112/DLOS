@@ -2,6 +2,7 @@ package com.dlos.auth_service.service;
 
 import com.dlos.auth_service.model.User;
 import com.dlos.auth_service.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,17 +23,25 @@ public class UserService {
 
     }
 
-
-    public User registerUser(String username, String rawPassword, Set<String> roles){
-        if(userRepository.existsByUsername(username)){
-            throw new IllegalArgumentException("Username Already Exist");
+    @Transactional
+    public User register(String username, String rawPassword, Set<String> roles){
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("username must not be blank");
         }
+        if (rawPassword == null || rawPassword.length() < 8) {
+            throw new IllegalArgumentException("password must be at least 8 characters");
+        }
+
+        String normalizedUsername = username.trim().toLowerCase();
+        if (userRepository.existsByUsername(normalizedUsername)) {
+            throw new com.dlos.auth_service.exception.UserAlreadyExistsException("Username already exists");
+        }
+
         String hashed = passwordEncoder.encode(rawPassword);
-
-        User u = new User(username,hashed,roles);
-
-        return  userRepository.save(u);
+        User u = new User(normalizedUsername, hashed, roles);
+        return userRepository.save(u);
     }
+
 
     public Optional<User> login(String username, String rawPassword){
         Optional<User> userOpt = userRepository.findByUsername(username);
